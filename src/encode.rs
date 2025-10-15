@@ -72,7 +72,7 @@ fn rfc2047_encode_word(word: &str) -> String {
         if b == ' ' {
             result.push('_');
             at += 1;
-        } else if b.is_ascii() && b != '_' && b != '=' {
+        } else if b.is_ascii() && b != '_' && b != '=' && b != '?' {
             result.push(b);
             at += 1;
         } else {
@@ -99,6 +99,11 @@ mod tests {
     }
 
     #[test]
+    fn just_ascii_with_qmark() {
+        assert_eq!("foo? bar!", rfc2047_encode("foo? bar!"));
+    }
+
+    #[test]
     fn just_whitespace() {
         assert_eq!("   ", rfc2047_encode("   "));
     }
@@ -116,6 +121,14 @@ mod tests {
     #[test]
     fn encoded_word() {
         assert_eq!("=?utf-8?q?foo=C3=A1bar?=", rfc2047_encode("fooábar"));
+    }
+
+    #[test]
+    fn encoded_qmark() {
+        assert_eq!(
+            "=?utf-8?q?c=C3=A1t=3F?=",
+            rfc2047_encode("cát?")
+        );
     }
 
     #[test]
